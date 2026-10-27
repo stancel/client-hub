@@ -4,6 +4,16 @@
 Client Hub — Changelog
 ######################################################################
 
+.. _client-hub-changelog-unreleased-host-keys:
+
+Unreleased — Production VPS host keys recorded
+======================================================================
+
+On 2026-10-27, at Brad's request, ``CLAUDE.md`` lists each production
+VPS's IP and SSH host key (ED25519). CDC's matched the key the CDC site
+already recorded. Clever Orchid's had no earlier record. It was seen
+from cloud-cybertron, the same by hostname and by IP. No code changed.
+
 .. _client-hub-changelog-unreleased-cloud-cybertron:
 
 Unreleased — The dev instance moves to cloud-cybertron

@@ -35,8 +35,16 @@
   `scripts/deploy-all-vpses.sh` for one-command rollout across the
   entire fleet (reads `deploy/vpses.txt`); two production VPSes
   healthy on v0.4.0:
-  - `client-hub-complete-dental-care.onlinesalessystems.com` (CDC)
-  - `client-hub-clever-orchid.onlinesalessystems.com` (Clever Orchid)
+  - `client-hub-complete-dental-care.onlinesalessystems.com` (CDC):
+    165.245.141.244, SSH host key ED25519
+    `SHA256:b+X2zLTaEPF9krgTXN9nGaV+3yFB9bW6W2osBEemKrg` (matched the
+    key recorded in the CDC site's CLAUDE.md on 2026-10-27)
+  - `client-hub-clever-orchid.onlinesalessystems.com` (Clever Orchid):
+    165.245.130.39, SSH host key ED25519
+    `SHA256:gNv69G5I280oHLng9n2q7hxiyLcyoNvr0QRIuKIun6Q` (first recorded
+    2026-10-27 from cloud-cybertron, the same by hostname and by IP; no
+    earlier record existed)
+  - If a connection shows a different key, stop and ask Brad.
 - **Production consumer sites:** Complete Dental Care
   (`completedentalcarecolumbia.com`, source code
   `complete_dental_care_website`) and Clever Orchid
