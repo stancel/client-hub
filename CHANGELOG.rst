@@ -4,6 +4,30 @@
 Client Hub — Changelog
 ######################################################################
 
+.. _client-hub-changelog-unreleased-fail2ban:
+
+Unreleased — fail2ban on the production VPSes
+======================================================================
+
+On 2026-10-27, at Brad's request, both production VPSes run fail2ban.
+Neither had it, and each logged over 2,000 failed SSH logins in a day.
+
+- New ``scripts/fail2ban-setup.sh`` (idempotent). It first writes
+  ``[DEFAULT] ignoreip``: Brad's home and office DynDNS hostnames,
+  resolved on the VPS through public resolvers (it refuses an empty or
+  private answer), plus the hostnames themselves and cloud-cybertron
+  (``98.94.193.191``). Then it installs the package and enables the
+  sshd jail only (3 failures in a day, 1-day ban, port 22 only, journal
+  backend, nftables). Last, it checks every jail's ``ignoreip`` and
+  stops fail2ban if an entry is missing.
+- ``scripts/install.sh`` runs it after the firewall step. A failure
+  warns and the install continues.
+- Run on both VPSes at about 18:35 UTC. Each check passed: a new SSH
+  session from cloud-cybertron, the MariaDB 3306 rules, the three
+  containers, and ``/api/v1/health`` (200 locally and publicly). The
+  initial bans (31 on CDC, 59 on Clever Orchid) include none of Brad's
+  addresses, the OpsInsights hosts or the fleet sites.
+
 .. _client-hub-changelog-unreleased-host-keys:
 
 Unreleased — Production VPS host keys recorded

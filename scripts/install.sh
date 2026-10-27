@@ -553,6 +553,13 @@ fi
 ufw --force enable >/dev/null 2>&1
 
 # ============================================================
+# fail2ban (sshd only, with Brad's never-ban allowlist first)
+# ============================================================
+log "Configuring fail2ban..."
+bash "$INSTALL_DIR/scripts/fail2ban-setup.sh" \
+    || warn "fail2ban setup failed (continuing) — run scripts/fail2ban-setup.sh by hand"
+
+# ============================================================
 # Backup cron
 # ============================================================
 log "Setting up nightly backup..."

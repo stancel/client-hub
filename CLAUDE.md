@@ -45,6 +45,21 @@
     2026-10-27 from cloud-cybertron, the same by hostname and by IP; no
     earlier record existed)
   - If a connection shows a different key, stop and ask Brad.
+- **fail2ban (since 2026-10-27, both VPSes):** `scripts/fail2ban-setup.sh`
+  (idempotent; `install.sh` runs it after the firewall) enables the
+  **sshd jail only**, banning port 22 only: 3 failures in a day → 1-day
+  ban, journal backend, nftables. There is no web jail on purpose, because
+  the consumer sites' droplets post leads to the API and a ban would drop
+  them silently. `[DEFAULT] ignoreip` is written before the package is
+  installed. It holds Brad's home and office (`atlprocessfast.dyndns.org`,
+  `processfast.dyndns.org`, resolved on the VPS through public resolvers,
+  plus the hostnames) and cloud-cybertron (`98.94.193.191`). If
+  cloud-cybertron's IP changes, update `STATIC_ALLOW_IPS` in the script
+  and re-run it on every VPS
+  (`ssh root@<vps> 'bash -s' < scripts/fail2ban-setup.sh`). The live
+  firewall is plain nftables (iptables-nft tables plus fail2ban's
+  `inet f2b-table`); ufw is not installed on either VPS, although
+  `install.sh` sets it up.
 - **Production consumer sites:** Complete Dental Care
   (`completedentalcarecolumbia.com`, source code
   `complete_dental_care_website`) and Clever Orchid
