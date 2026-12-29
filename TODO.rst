@@ -769,8 +769,10 @@ Future — Planned Work
 - [x] Automated database backups (nightly cron)
 - [x] Daily refresh of MariaDB's certificate copy
   (``scripts/refresh-mariadb-tls.sh``, 2026-12-29)
-- [ ] Install that timer on Clever Orchid's VPS (it has only been
-  installed on CDC's). Check first whether its copy has expired too
+- [x] Install that timer on Clever Orchid's VPS (2026-12-29). Its copy
+  had expired on 2026-07-17
+- [ ] Confirm that OpsInsights can read Clever Orchid's Client Hub. It had
+  no open connection there on 2026-12-29, before or after the renewal
 - [ ] Monitoring and alerting
 - [ ] Data retention / PII purge automation
 - [ ] Rate limiting on admin endpoints

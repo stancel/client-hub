@@ -47,6 +47,13 @@ Caddy renews, and nothing refreshed the copy. CDC's had been expired since
   and daily timer (04:30 UTC, up to 30 minutes later).
 - ``setup-opsinsights-tls.sh`` installs the timer as its last step, and
   ``uninstall.sh`` removes it.
+- Installed on CDC's VPS, then on Clever Orchid's at 21:43 UTC. Clever
+  Orchid's copy had expired on 2026-07-17, and Caddy no longer had a
+  certificate for its hostname, ``client-hub.cleverorchid.com``: the block
+  added to the tracked ``Caddyfile`` was gone, most likely since the first
+  ``upgrade.sh`` reset. Both hostnames are now in that VPS's ``.env``
+  (``DOMAIN``), which upgrades keep. Caddy was recreated; an outside probe
+  every half second saw no failed request.
 - Tested against a throwaway MariaDB 12.2.2: refresh, no change, a
   mismatched key, a wrong hostname, an untrusted certificate, a short-lived
   one and the rollback. The changed setup and uninstall scripts were only
