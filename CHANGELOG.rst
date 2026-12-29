@@ -17,8 +17,8 @@ ran after it. Fixing that uncovered more:
   unpinned, and new image builds picked up 1.2.x, which breaks
   ``pool_pre_ping`` with SQLAlchemy 2.0.40: a request on a reused database
   connection fails, and ``/api/v1/health`` alternates between "healthy"
-  and "degraded". CDC's running image is not affected. The dev instance is
-  (it has 1.2.x), until it is rebuilt.
+  and "degraded". CDC's running image is not affected. The dev instance
+  was (every second request failed) and was rebuilt the same day.
 - **Dev seed data loaded nothing.** Contacts and communications need a
   source since migration 015, and 029 drops the unused ``bootstrap`` row.
   ``INSERT IGNORE`` hid the errors. The seed now creates the source, and it
