@@ -2,6 +2,9 @@ fastapi==0.115.12
 uvicorn[standard]==0.34.2
 sqlalchemy==2.0.40
 aiomysql==0.2.0
+# Pinned: 1.2.x breaks pool_pre_ping with SQLAlchemy 2.0.40 + aiomysql 0.2.0
+# ("ping() missing 1 required positional argument") on every reused connection.
+PyMySQL==1.1.2
 pydantic==2.11.3
 pydantic-settings==2.9.1
 python-dotenv==1.1.0

@@ -4,6 +4,31 @@
 Client Hub — Changelog
 ######################################################################
 
+.. _client-hub-changelog-unreleased-ci-fix:
+
+Unreleased — CI runs again, and PyMySQL is pinned
+======================================================================
+
+On 2026-12-29, at Brad's request. CI stopped at the migration step with
+``mariadb: command not found``, so no test, image build or SDK generation
+ran after it. Fixing that uncovered more:
+
+- **PyMySQL is pinned to 1.1.2**, the version on CDC's VPS. It was
+  unpinned, and new image builds picked up 1.2.x, which breaks
+  ``pool_pre_ping`` with SQLAlchemy 2.0.40: a request on a reused database
+  connection fails, and ``/api/v1/health`` alternates between "healthy"
+  and "degraded". CDC's running image is not affected. The dev instance is
+  (it has 1.2.x), until it is rebuilt.
+- **Dev seed data loaded nothing.** Contacts and communications need a
+  source since migration 015, and 029 drops the unused ``bootstrap`` row.
+  ``INSERT IGNORE`` hid the errors. The seed now creates the source, and it
+  gained the preference a test expects.
+- **CI workflow:** migrations run through ``bootstrap-migrations.sh`` in the
+  database container, the tests get the API key some of them hard-code, and
+  the SDK job starts the API without ``docker compose``, which needs a
+  network that exists only on the dev host. An SDK failure now fails the
+  job.
+
 .. _client-hub-changelog-unreleased-tls-refresh:
 
 Unreleased — Daily refresh of MariaDB's certificate

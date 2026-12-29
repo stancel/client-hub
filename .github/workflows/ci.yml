@@ -59,28 +59,15 @@ jobs:
       - name: Install dependencies
         run: pip install -r api/requirements.txt
 
-      - name: Wait for MariaDB
-        run: |
-          for i in $(seq 1 30); do
-            if mariadb -h 127.0.0.1 -u root -ptest_root_password -e "SELECT 1" 2>/dev/null; then
-              break
-            fi
-            sleep 2
-          done
-
-      - name: Run schema migrations
-        run: |
-          for f in migrations/*.sql; do
-            echo "Applying: $f"
-            mariadb -h 127.0.0.1 -u root -ptest_root_password clienthub_test < "$f"
-          done
-
-      - name: Run dev seed data (test data for CI)
-        run: |
-          for f in migrations/dev/*.sql; do
-            echo "Applying: $f"
-            mariadb -h 127.0.0.1 -u root -ptest_root_password clienthub_test < "$f"
-          done
+      # The runner image has no mariadb client, so use the one in the service
+      # container (which the job already waited on until healthy).
+      - name: Run schema migrations and dev seed data
+        run: >-
+          ./scripts/bootstrap-migrations.sh
+          --via-docker "${{ job.services.mariadb.id }}"
+          --password test_root_password
+          --database clienthub_test
+          --with-seed-data
 
       - name: Run tests
         env:
@@ -89,8 +76,9 @@ jobs:
           DB_NAME: clienthub_test
           DB_USER: root
           DB_PASSWORD: test_root_password
-          API_KEY: test-api-key
-          CLIENTHUB_ROOT_API_KEY: test-api-key
+          # Several tests send this key literally.
+          API_KEY: dev-api-key
+          CLIENTHUB_ROOT_API_KEY: dev-api-key
         working-directory: api
         run: pytest tests/ -v --cov=app --cov-report=term-missing
 
@@ -113,21 +101,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Not docker compose: that file needs the dev host's my-main-net network.
+      # The OpenAPI spec doesn't need a database.
       - name: Start API for spec generation
         run: |
-          docker compose build
-          docker compose up -d
-          sleep 5
-        env:
-          DB_NAME: clienthub
-          DB_USER: root
-          DB_PASSWORD: unused
-          API_KEY: ci-key
-          CLIENTHUB_ROOT_API_KEY: ci-key
+          docker build -t client-hub-api:ci api/
+          docker run -d --name client-hub-api -p 8800:8800 -e API_KEY=ci-key client-hub-api:ci
+          for _ in $(seq 1 30); do
+            curl -sf http://localhost:8800/openapi.json >/dev/null && exit 0
+            sleep 1
+          done
+          docker logs client-hub-api
+          exit 1
 
       - name: Generate SDKs
         run: ./scripts/generate-sdks.sh
-        continue-on-error: true
+        env:
+          CLIENT_HUB_API_URL: http://localhost:8800
 
       - name: Upload SDK artifacts
         uses: actions/upload-artifact@v4

@@ -2,6 +2,12 @@
 -- This data exercises all relationships, junction tables, and integration use cases.
 -- Use for development/testing only — do NOT run in production.
 
+-- Contacts and communications need a source. Migration 029 drops the unused
+-- `bootstrap` row on a fresh install, so put it back for the test data.
+INSERT IGNORE INTO sources (uuid, code, name, source_type, description, is_active)
+VALUES (UUID(), 'bootstrap', 'Bootstrap Source', 'website', 'Source for the dev/CI seed data.', TRUE);
+SET @src = (SELECT id FROM sources WHERE code = 'bootstrap');
+
 -- Business settings (embroidery business)
 INSERT IGNORE INTO business_settings (business_name, business_type, timezone, currency, tax_rate, phone, email, website, address_line1, city, state, postal_code, country)
 VALUES ('Stitch & Style Embroidery', 'embroidery', 'America/Chicago', 'USD', 0.0825, '555-555-0100', 'info@stitchandstyle.example.com', 'https://stitchandstyle.example.com', '123 Main Street', 'Dallas', 'TX', '75201', 'US');
@@ -21,24 +27,24 @@ INSERT IGNORE INTO tags (code, label, sort_order) VALUES
 -- (Migration 021 dropped contacts.organization_id — organization
 --  links now live in contact_org_affiliations; see affiliation
 --  INSERT below.)
-INSERT IGNORE INTO contacts (uuid, contact_type_id, first_name, last_name, display_name, enrichment_status, external_refs_json, created_by)
-VALUES (UUID(), 1, 'Sarah', 'Johnson', NULL, 'complete', '{"invoiceninja": "INV-C-001", "chatwoot": "CW-1001"}', 'system');
+INSERT IGNORE INTO contacts (uuid, contact_type_id, first_seen_source_id, first_name, last_name, display_name, enrichment_status, external_refs_json, created_by)
+VALUES (UUID(), 1, @src, 'Sarah', 'Johnson', NULL, 'complete', '{"invoiceninja": "INV-C-001", "chatwoot": "CW-1001"}', 'system');
 
-INSERT IGNORE INTO contacts (uuid, contact_type_id, first_name, last_name, enrichment_status, created_by)
-VALUES (UUID(), 2, 'Dr. Michael', 'Chen', 'partial', 'system');
+INSERT IGNORE INTO contacts (uuid, contact_type_id, first_seen_source_id, first_name, last_name, enrichment_status, created_by)
+VALUES (UUID(), 2, @src, 'Dr. Michael', 'Chen', 'partial', 'system');
 
 -- Affiliation: Dr. Michael Chen (contact 2) is primary at Dallas Dental Group (org 1)
 INSERT IGNORE INTO contact_org_affiliations (uuid, contact_id, organization_id, role_title, is_primary, is_active, created_by)
 VALUES (UUID(), 2, 1, 'Lead Dentist', TRUE, TRUE, 'system');
 
-INSERT IGNORE INTO contacts (uuid, contact_type_id, first_name, last_name, enrichment_status, created_by)
-VALUES (UUID(), 3, 'Emily', 'Rodriguez', 'needs_review', 'website_form');
+INSERT IGNORE INTO contacts (uuid, contact_type_id, first_seen_source_id, first_name, last_name, enrichment_status, created_by)
+VALUES (UUID(), 3, @src, 'Emily', 'Rodriguez', 'needs_review', 'website_form');
 
-INSERT IGNORE INTO contacts (uuid, contact_type_id, first_name, last_name, converted_at, converted_from_type_id, enrichment_status, created_by)
-VALUES (UUID(), 1, 'James', 'Smith', '2026-03-15 10:30:00', 2, 'complete', 'system');
+INSERT IGNORE INTO contacts (uuid, contact_type_id, first_seen_source_id, first_name, last_name, converted_at, converted_from_type_id, enrichment_status, created_by)
+VALUES (UUID(), 1, @src, 'James', 'Smith', '2026-03-15 10:30:00', 2, 'complete', 'system');
 
-INSERT IGNORE INTO contacts (uuid, contact_type_id, first_name, last_name, enrichment_status, notes_text, created_by)
-VALUES (UUID(), 4, 'Thread', 'Supply Co', 'complete', 'Primary thread and fabric supplier', 'system');
+INSERT IGNORE INTO contacts (uuid, contact_type_id, first_seen_source_id, first_name, last_name, enrichment_status, notes_text, created_by)
+VALUES (UUID(), 4, @src, 'Thread', 'Supply Co', 'complete', 'Primary thread and fabric supplier', 'system');
 
 -- Phone numbers (multiple per contact, testing CTI lookup)
 INSERT IGNORE INTO contact_phones (contact_id, phone_type_id, phone_number, is_primary, is_verified, verified_at, data_source) VALUES
@@ -77,6 +83,10 @@ INSERT IGNORE INTO contact_channel_prefs (contact_id, channel_type_id, is_prefer
 (2, 2, TRUE, 'opted_in', '2026-02-01 14:00:00'),
 (3, 4, TRUE, 'not_set', NULL),
 (4, 1, TRUE, 'opted_in', '2026-03-15 10:30:00');
+
+-- Free-form preferences
+INSERT IGNORE INTO contact_preferences (contact_id, pref_key, pref_value, data_source) VALUES
+(1, 'preferred_contact_time', 'mornings', 'manual');
 
 -- Marketing sources (M:M junction)
 INSERT IGNORE INTO contact_marketing_sources (contact_id, marketing_source_id, source_detail, attributed_at) VALUES
@@ -134,14 +144,14 @@ INSERT IGNORE INTO payments (uuid, invoice_id, payment_method_id, amount, paymen
 (UUID(), 3, 1, 92.01, '2026-03-18', NULL, 'NINJA-PAY-20002');
 
 -- Communications
-INSERT IGNORE INTO communications (uuid, contact_id, channel_type_id, order_id, direction, subject, body, occurred_at, external_message_id, created_by) VALUES
-(UUID(), 1, 1, NULL, 'inbound', NULL, 'Hi, I saw your embroidery work online. Do you do custom polo shirts?', '2025-12-20 14:30:00', 'CW-MSG-1001', 'chatwoot'),
-(UUID(), 1, 1, NULL, 'outbound', NULL, 'Yes we do! Would you like to come in for a consultation?', '2025-12-20 14:35:00', 'CW-MSG-1002', 'chatwoot'),
-(UUID(), 1, 3, 1, 'inbound', 'Order pickup confirmation', NULL, '2026-02-02 15:00:00', NULL, 'system'),
-(UUID(), 2, 3, NULL, 'inbound', 'Inquiry about bulk lab coat embroidery', NULL, '2026-02-01 14:00:00', NULL, 'manual'),
-(UUID(), 2, 2, 3, 'outbound', 'Quote for 50 embroidered lab coats', 'Dear Dr. Chen, please find attached our quote...', '2026-04-01 15:00:00', NULL, 'system'),
-(UUID(), 3, 4, NULL, 'inbound', 'Website chat inquiry', 'Looking for monogrammed gifts for a wedding party', '2026-03-28 11:00:00', 'CW-MSG-2001', 'chatwoot'),
-(UUID(), 4, 1, 4, 'outbound', NULL, 'Hi James, your custom patches are ready for pickup!', '2026-03-20 10:00:00', 'CW-MSG-3001', 'chatwoot');
+INSERT IGNORE INTO communications (uuid, source_id, contact_id, channel_type_id, order_id, direction, subject, body, occurred_at, external_message_id, created_by) VALUES
+(UUID(), @src, 1, 1, NULL, 'inbound', NULL, 'Hi, I saw your embroidery work online. Do you do custom polo shirts?', '2025-12-20 14:30:00', 'CW-MSG-1001', 'chatwoot'),
+(UUID(), @src, 1, 1, NULL, 'outbound', NULL, 'Yes we do! Would you like to come in for a consultation?', '2025-12-20 14:35:00', 'CW-MSG-1002', 'chatwoot'),
+(UUID(), @src, 1, 3, 1, 'inbound', 'Order pickup confirmation', NULL, '2026-02-02 15:00:00', NULL, 'system'),
+(UUID(), @src, 2, 3, NULL, 'inbound', 'Inquiry about bulk lab coat embroidery', NULL, '2026-02-01 14:00:00', NULL, 'manual'),
+(UUID(), @src, 2, 2, 3, 'outbound', 'Quote for 50 embroidered lab coats', 'Dear Dr. Chen, please find attached our quote...', '2026-04-01 15:00:00', NULL, 'system'),
+(UUID(), @src, 3, 4, NULL, 'inbound', 'Website chat inquiry', 'Looking for monogrammed gifts for a wedding party', '2026-03-28 11:00:00', 'CW-MSG-2001', 'chatwoot'),
+(UUID(), @src, 4, 1, 4, 'outbound', NULL, 'Hi James, your custom patches are ready for pickup!', '2026-03-20 10:00:00', 'CW-MSG-3001', 'chatwoot');
 
 -- Contact notes
 INSERT IGNORE INTO contact_notes (contact_id, note_text, created_by) VALUES
