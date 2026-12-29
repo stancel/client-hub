@@ -65,8 +65,19 @@
   `scripts/refresh-mariadb-tls.sh`, run daily by the
   `client-hub-refresh-mariadb-tls` systemd timer, refreshes it with
   `FLUSH SSL`, without a restart. Install on a VPS with `--install`. It
-  fails when under 14 days are left, but nothing sends an alert: look at
-  `systemctl --failed` and `journalctl -u client-hub-refresh-mariadb-tls`.
+  fails when under 14 days are left. Look at `systemctl --failed` and
+  `journalctl -u client-hub-refresh-mariadb-tls`.
+- **Alert for that timer (since 2026-12-29):** `scripts/check-tls-timers.sh`
+  runs on cloud-cybertron daily at 08:30 New York time (systemd user timer
+  `client-hub-check-tls-timers`) and sends Brad one normal-priority phone
+  message if a VPS's timer failed, is off, hasn't run for 36 hours, has a
+  certificate with under 14 days left, or can't be reached. It uses its own
+  key, `~/.ssh/client-hub-check_ed25519`. On each VPS that key is locked to
+  one read-only command and to cloud-cybertron's address. A new VPS in
+  `deploy/vpses.txt` needs the refresh timer and the line from
+  `--print-authorized-key` in `/root/.ssh/authorized_keys`, or the check
+  reports it as unreachable. If cloud-cybertron's address changes, redo that
+  line on every VPS.
 - **Clever Orchid's VPS has two hostnames.** OpsInsights uses
   `client-hub.cleverorchid.com`, so its `.env` has both, in quotes because
   scripts source the file: `DOMAIN="<main>, client-hub.cleverorchid.com"`.
@@ -166,7 +177,7 @@ client-hub/
 │                                         # generate-sdks.sh, smoke-test.sh,
 │                                         # cleanup-test-data.sh, generate-api-key.sh,
 │                                         # backup.sh, setup-opsinsights-tls.sh,
-│                                         # refresh-mariadb-tls.sh,
+│                                         # refresh-mariadb-tls.sh, check-tls-timers.sh,
 │                                         # detect-drift.sh, backfill-schema-tracker.sh
 │                                         # (plus per-deploy SQL helpers)
 ├── deploy/                               # Operational config — vpses.txt is the

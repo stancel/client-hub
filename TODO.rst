@@ -771,6 +771,8 @@ Future — Planned Work
   (``scripts/refresh-mariadb-tls.sh``, 2026-12-29)
 - [x] Install that timer on Clever Orchid's VPS (2026-12-29). Its copy
   had expired on 2026-07-17
+- [x] Alert when that timer fails: ``scripts/check-tls-timers.sh``, daily
+  on cloud-cybertron (2026-12-29)
 - [ ] Confirm that OpsInsights can read Clever Orchid's Client Hub. It had
   no open connection there on 2026-12-29, before or after the renewal
 - [ ] Monitoring and alerting

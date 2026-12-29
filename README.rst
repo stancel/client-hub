@@ -539,7 +539,7 @@ Project Structure
    ├── migrations/                           # 30 production SQL files (001-031, excluding 012)
    │   └── dev/                              # Dev/CI-only seed data
    │       └── 012_seed_test_data.sql
-   ├── scripts/                              # 15 shell scripts + 7 one-shot SQL scripts
+   ├── scripts/                              # 16 shell scripts + 7 one-shot SQL scripts
    │   ├── install.sh                        # One-line production installer
    │   ├── uninstall.sh                      # Preserves .env + install summary
    │   ├── upgrade.sh                        # Coordinated single-VPS upgrade runner
@@ -549,6 +549,7 @@ Project Structure
    │   ├── detect-drift.sh                   # Sanity-check FK column types pre-upgrade
    │   ├── setup-opsinsights-tls.sh          # OpsInsights TLS + IP-allowlist setup
    │   ├── refresh-mariadb-tls.sh            # Daily refresh of MariaDB's cert copy (systemd timer)
+   │   ├── check-tls-timers.sh               # Daily alert check of those timers (cloud-cybertron)
    │   ├── generate-sdks.sh                  # SDK generation (Python/PHP/TS) + Verdaccio publish prep
    │   ├── generate-api-key.sh               # Create source-scoped API keys
    │   ├── smoke-test.sh                     # Post-install smoke test

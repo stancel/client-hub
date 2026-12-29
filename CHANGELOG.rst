@@ -4,6 +4,24 @@
 Client Hub — Changelog
 ######################################################################
 
+.. _client-hub-changelog-unreleased-tls-alert:
+
+Unreleased — Alert when a certificate timer has a problem
+======================================================================
+
+On 2026-12-29, at Brad's request. New ``scripts/check-tls-timers.sh`` runs
+daily on cloud-cybertron and sends one phone message if a VPS's certificate
+timer failed, is off, hasn't run for 36 hours, has a certificate with under
+14 days left, or can't be reached.
+
+- It logs in with a new key of its own, added to root's
+  ``authorized_keys`` on both VPSes. The key is limited to one read-only
+  command and to cloud-cybertron's address. Tested on both: no other
+  command, no terminal, no port forwarding, no SFTP.
+- Tested with simulated replies for each case, then for real on both VPSes
+  (both fine). The alert itself was only tested as a dry run.
+- No check runs while cloud-cybertron is off.
+
 .. _client-hub-changelog-unreleased-ci-fix:
 
 Unreleased — CI runs again, and PyMySQL is pinned
