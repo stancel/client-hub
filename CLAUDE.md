@@ -60,6 +60,13 @@
   firewall is plain nftables (iptables-nft tables plus fail2ban's
   `inet f2b-table`); ufw is not installed on either VPS, although
   `install.sh` sets it up.
+- **MariaDB certificate refresh (since 2026-12-29, CDC only so far):** port
+  3306 (OpsInsights) serves a copy of Caddy's certificate.
+  `scripts/refresh-mariadb-tls.sh`, run daily by the
+  `client-hub-refresh-mariadb-tls` systemd timer, refreshes it with
+  `FLUSH SSL`, without a restart. Install on a VPS with `--install`. It
+  fails when under 14 days are left, but nothing sends an alert: look at
+  `systemctl --failed` and `journalctl -u client-hub-refresh-mariadb-tls`.
 - **Production consumer sites:** Complete Dental Care
   (`completedentalcarecolumbia.com`, source code
   `complete_dental_care_website`) and Clever Orchid
@@ -155,6 +162,7 @@ client-hub/
 │                                         # generate-sdks.sh, smoke-test.sh,
 │                                         # cleanup-test-data.sh, generate-api-key.sh,
 │                                         # backup.sh, setup-opsinsights-tls.sh,
+│                                         # refresh-mariadb-tls.sh,
 │                                         # detect-drift.sh, backfill-schema-tracker.sh
 │                                         # (plus per-deploy SQL helpers)
 ├── deploy/                               # Operational config — vpses.txt is the

@@ -267,21 +267,16 @@ rejected on writes should the work be marked done.
 Operational notes
 **********************************************************************
 
-**Cert renewal.** Caddy auto-renews every ~60 days but MariaDB holds
-file handles to the *copy* in ``./data/mariadb-tls/``. After each
-Caddy renewal the copy must be refreshed and the MariaDB container
-restarted::
+**Cert renewal.** Caddy auto-renews every ~60 days, but MariaDB uses a
+*copy* in ``./data/mariadb-tls/``. ``scripts/refresh-mariadb-tls.sh``
+copies the renewed pair in and loads it with ``FLUSH SSL``, without a
+restart. ``setup-opsinsights-tls.sh`` installs it as a daily systemd
+timer. On a VPS set up before that step existed, install it once::
 
-    cp data/caddy/caddy/certificates/acme-v02.api.letsencrypt.org-directory/<hostname>/<hostname>.crt \
-       data/mariadb-tls/server.crt
-    cp data/caddy/caddy/certificates/acme-v02.api.letsencrypt.org-directory/<hostname>/<hostname>.key \
-       data/mariadb-tls/server.key
-    chown 999:999 data/mariadb-tls/server.crt data/mariadb-tls/server.key
-    docker compose -f docker-compose.bundled.yml restart mariadb
+    cd /opt/client-hub && ./scripts/refresh-mariadb-tls.sh --install
 
-TODO: wrap this into ``scripts/refresh-mariadb-tls.sh`` + a systemd
-timer (or Caddy ``exec`` hook) so it's automatic. Until then, set a
-calendar reminder for ~55 days after each renewal.
+Check it with ``systemctl list-timers client-hub-refresh-mariadb-tls``
+and ``journalctl -u client-hub-refresh-mariadb-tls``.
 
 **Rotating credentials.** Re-run the script with
 ``--rotate-password`` to generate a new password for

@@ -259,10 +259,8 @@ Security notes
   OpsInsights can do strict hostname + chain verification without
   configuring any CA trust.
 - Cert renewal is automatic via Caddy (60-day renewal). MariaDB
-  holds file handles to the cert; need to ``docker compose restart
-  clienthub-mariadb`` after Caddy renewal to re-read the cert.
-  Consider adding a monthly cron that restarts MariaDB on the 15th
-  of each month (well outside the 30-day renewal buffer).
+  uses a copy, which ``scripts/refresh-mariadb-tls.sh`` refreshes daily
+  without a restart (added 2026-12-29).
 - **No GRANT OPTION** on ``opsinsights_ro`` — it cannot create
   other users.
 - **MariaDB root password** remains in ``/opt/client-hub/.env``,
@@ -368,11 +366,9 @@ root-owned) for retrieval.
 
 **Operational note — cert renewal:** Caddy auto-renews every ~60
 days. The cert files bind-mounted into MariaDB point at a **copy**
-in ``./data/mariadb-tls/``, so the copy must be refreshed + MariaDB
-restarted after renewal. TODO: add a ``scripts/refresh-mariadb-
-tls.sh`` + systemd timer (or Caddy ``exec`` directive on the
-renewal hook) to automate this. Until that's in place, schedule a
-monthly manual refresh or set a reminder for mid-June 2026.
+in ``./data/mariadb-tls/``. Since 2026-12-29,
+``scripts/refresh-mariadb-tls.sh`` and its daily systemd timer refresh
+it and load it with ``FLUSH SSL``, without a restart.
 
 .. _require-ssl-history:
 

@@ -4,6 +4,29 @@
 Client Hub — Changelog
 ######################################################################
 
+.. _client-hub-changelog-unreleased-tls-refresh:
+
+Unreleased — Daily refresh of MariaDB's certificate
+======================================================================
+
+On 2026-12-29, at Brad's request. MariaDB uses a copy of the certificate
+Caddy renews, and nothing refreshed the copy. CDC's had been expired since
+2026-07-10 (renewed by hand earlier the same day).
+
+- New ``scripts/refresh-mariadb-tls.sh``. It copies a renewed pair in and
+  loads it with ``FLUSH SSL``: no restart, and open connections stay up.
+  It refuses a pair that doesn't match, is for another hostname or isn't
+  trusted, and puts the old pair back if MariaDB doesn't load the new one.
+  It fails when the served certificate has under 14 days left.
+- ``--install`` adds the ``client-hub-refresh-mariadb-tls`` systemd service
+  and daily timer (04:30 UTC, up to 30 minutes later).
+- ``setup-opsinsights-tls.sh`` installs the timer as its last step, and
+  ``uninstall.sh`` removes it.
+- Tested against a throwaway MariaDB 12.2.2: refresh, no change, a
+  mismatched key, a wrong hostname, an untrusted certificate, a short-lived
+  one and the rollback. The changed setup and uninstall scripts were only
+  syntax-checked.
+
 .. _client-hub-changelog-unreleased-fail2ban:
 
 Unreleased — fail2ban on the production VPSes

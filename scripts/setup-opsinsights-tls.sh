@@ -30,6 +30,8 @@
 #      have the ADOdb patch deployed.
 #   7. Writes the credentials to ./data/opsinsights_credentials.txt (0600,
 #      root) and prints them to stdout.
+#   8. Verifies the logins.
+#   9. Installs the daily certificate refresh (refresh-mariadb-tls.sh).
 #
 # Safe to re-run: steps are idempotent. Re-running without --rotate-password
 # will refresh the cert copy and verify the user exists but will NOT change
@@ -488,6 +490,18 @@ if ! $DRY_RUN; then
             fi
         fi
     fi
+fi
+
+# ============================================================
+# Step 9: Daily refresh of the cert copy
+# ============================================================
+log
+log "=== Step 9: Daily certificate refresh ==="
+if $DRY_RUN; then
+    echo "[dry-run] bash $INSTALL_DIR/scripts/refresh-mariadb-tls.sh --install"
+else
+    bash "$INSTALL_DIR/scripts/refresh-mariadb-tls.sh" --install \
+        || warn "Refresh timer not working — run scripts/refresh-mariadb-tls.sh --install by hand."
 fi
 
 # ============================================================

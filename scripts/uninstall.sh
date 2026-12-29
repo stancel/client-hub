@@ -46,6 +46,15 @@ if [[ -f /etc/cron.daily/client-hub-backup ]]; then
     rm -f /etc/cron.daily/client-hub-backup
 fi
 
+# Remove the MariaDB certificate refresh timer
+TLS_UNIT=client-hub-refresh-mariadb-tls
+if [[ -f "/etc/systemd/system/$TLS_UNIT.timer" ]]; then
+    echo "Removing certificate refresh timer..."
+    systemctl disable --now "$TLS_UNIT.timer" 2>/dev/null || true
+    rm -f "/etc/systemd/system/$TLS_UNIT.timer" "/etc/systemd/system/$TLS_UNIT.service"
+    systemctl daemon-reload
+fi
+
 # Remove log directory
 if [[ -d /var/log/client-hub ]]; then
     echo "Removing log directory..."

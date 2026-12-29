@@ -767,6 +767,10 @@ Future — Planned Work
 - [ ] Online booking portal (prospect self-registration)
 - [x] Expose API via Caddy with auto-TLS (bundled compose)
 - [x] Automated database backups (nightly cron)
+- [x] Daily refresh of MariaDB's certificate copy
+  (``scripts/refresh-mariadb-tls.sh``, 2026-12-29)
+- [ ] Install that timer on Clever Orchid's VPS (it has only been
+  installed on CDC's). Check first whether its copy has expired too
 - [ ] Monitoring and alerting
 - [ ] Data retention / PII purge automation
 - [ ] Rate limiting on admin endpoints
